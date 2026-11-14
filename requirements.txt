@@ -1,0 +1,13 @@
+# Tested with Python 3.12 (TensorFlow does not support 3.13+ yet).
+# Versions are pinned so the saved models load the same on every machine.
+pandas==3.0.6
+numpy==2.5.4
+scikit-learn==1.9.1
+joblib==1.6.0
+streamlit==1.66.0
+tensorflow==2.20.0
+pillow==12.3.0
+requests==2.34.2          # weather, soil and place lookups for the field planner
+# GenAI advisor (optional; the app works without API keys)
+anthropic==1.15.0
+google-genai==2.31.0

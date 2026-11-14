@@ -1,0 +1,377 @@
+AGRISMART AI - PART 3: SYSTEM DESIGN
+====================================
+
+This document describes how the parts of AgriSmart AI fit together:
+first the whole system, then its three cores (the field planner, the
+soil-test crop model and the disease model), how the models were chosen,
+the advisor and the files on disk.
+
+
+1. OVERALL ARCHITECTURE
+-----------------------
+The system has two separate phases.
+
+  OFFLINE (TRAINING) PHASE - run once, by the developer.
+    Raw data is turned into trained model files and reports.
+
+  ONLINE (SERVING) PHASE - run every time the app is used.
+    The app loads the model files and answers user requests. The field
+    planner also calls free web services for weather, soil and places.
+
+The link between the two phases is the models/ folder (plus the small
+crop table data/crop_requirements.csv). The app never trains anything,
+and the models can be retrained without touching the app.
+
+
+  =====================  OFFLINE: TRAINING PHASE  =====================
+
+   data/raw/Crop_recommendation.csv     data/raw/plantvillage/  (14,731, 38 classes)
+   (2,200 rows, 7 features, 22 crops)   data/raw/plantdoc/      (2,578 field photos)
+                |                       data/raw/plant_check/   (2,250 non-leaf photos)
+                |                                    ^
+                |                     agrismart/disease/data.py (downloads)
+                v                                    |
+     agrismart/crop/compare.py           agrismart/disease/compare.py
+     (8 classifiers)                     (5 pretrained networks)
+                |                                    |
+                v                                    v
+     agrismart/crop/train.py             agrismart/disease/train.py
+                |                        (fine-tune, test, calibrate)
+                v                                    v
+   models/crop_model.joblib             models/disease_model.keras
+   models/crop_metrics.json             models/disease_classes.json  (classes,
+   models/crop_model_comparison.json        test results, thresholds)
+                                        models/leaf_reference.npy
+                                        models/plant_check.npz
+                                        models/disease_model_comparison.json
+
+   data/raw/EcoCrop_DB.csv + agrismart/field/crop_list.py
+                |   scripts/build_crop_table.py
+                v
+   data/crop_requirements.csv  (65 crops: climate and soil needs, Kc)
+
+  =====================  ONLINE: SERVING PHASE  ======================
+
+                     +-------------------------------------------+
+      User  <------> |  Web browser  http://localhost:8501       |
+     (photo, GPS)    +---------------------+---------------------+
+                                           |
+                                           v
+     +-------------------------------------------------------------------+
+     |  app/streamlit_app.py                                             |
+     |  +-------------+  +--------------+  +-----------+  +------------+ |
+     |  |What to grow |  |Plant health  |  |Soil test  |  |About the   | |
+     |  |field_page   |  |disease_page  |  |crop_page  |  |models      | |
+     |  +------+------+  +------+-------+  +-----+-----+  +------------+ |
+     +---------|----------------|----------------|-----------------------+
+               v                v                v
+     agrismart/field     agrismart/disease  agrismart/crop
+       |  |  |  |          (model + checks)   (model)
+       |  |  |  +--> OpenStreetMap Nominatim (place names)
+       |  |  +-----> ISRIC SoilGrids (soil, 250 m)
+       |  +--------> Open-Meteo (forecast, 6 years of daily weather,
+       |                         place search)
+       v
+     agrismart/advisor:  Claude -> Gemini -> Ollama -> Template
+
+
+2. COMPONENTS AND RESPONSIBILITIES
+----------------------------------
+The code is split into layers. Each layer only uses the layer below it,
+never the one above.
+
+  +------------------------------------------------------------------+
+  | ENTRY POINTS   start.bat / start.sh, scripts/*.py                |
+  +------------------------------------------------------------------+
+  | PRESENTATION   app/streamlit_app.py, app/components/*            |
+  |                (UI only: widgets, layout, messages)              |
+  +------------------------------------------------------------------+
+  | CORE PACKAGE   src/agrismart/                                    |
+  |   config        paths, thresholds, settings, .env loading        |
+  |   field         location -> weather, soil -> suitability ->      |
+  |                 water -> planner                                 |
+  |   crop          schema -> predictor -> compare -> train          |
+  |   disease       images -> plant_check, leaf_check -> predictor;  |
+  |                 dataset, backbones, compare, train, data,        |
+  |                 knowledge                                        |
+  |   advisor       prompts, providers, templates -> service         |
+  |   utils         ports, text, cache                               |
+  |   (no Streamlit imports: usable from scripts, tests or an API)   |
+  +------------------------------------------------------------------+
+  | ARTIFACTS      data/raw/, data/crop_requirements.csv, models/,   |
+  |                logs/, .env                                       |
+  +------------------------------------------------------------------+
+
+  Module                            Responsibility
+  --------------------------------  -----------------------------------------
+  agrismart/field/location.py       GPS from photo EXIF, coordinate parsing,
+                                    place search, place names.
+  agrismart/field/weather.py        Forecast (+14 past days) and 6 years of
+                                    daily history from Open-Meteo.
+  agrismart/field/soil.py           SoilGrids lookup (nearby points if the
+                                    spot is unmapped), texture triangle,
+                                    soil-type presets.
+  agrismart/field/suitability.py    EcoCrop scoring of 65 crops, best
+                                    planting month.
+  agrismart/field/water.py          FAO-56 daily soil water balance for the
+                                    week's watering plan.
+  agrismart/field/planner.py        Parallel, cached fetches; recommendations
+                                    in both modes; advisor summary.
+  agrismart/field/http.py           Timeouts and plain-language errors for
+                                    all web calls.
+  agrismart/crop/compare.py         8 classifiers, CV, honesty check, pick.
+  agrismart/crop/train.py           Train the chosen model; permutation
+                                    importance; save model and metrics.
+  agrismart/disease/dataset.py      Train / validation / test split, image
+                                    loading pipeline.
+  agrismart/disease/backbones.py    The 5 candidate pretrained networks.
+  agrismart/disease/compare.py      Linear-probe comparison and pick rule.
+  agrismart/disease/train.py        LP-FT training, testing, calibration.
+  agrismart/disease/plant_check.py  "Is this a plant?" classifier.
+  agrismart/disease/leaf_check.py   Not-a-known-leaf detection.
+  agrismart/disease/predictor.py    DiseaseDetector: checks + diagnosis.
+  agrismart/disease/knowledge.py    Fact sheet for each of 26 diseases.
+  app/components/field_page.py      What to grow tab.
+  app/components/geolocation.py     "Use my current location" button
+                                    (browser geolocation, inline component).
+  app/components/photo_input.py     Upload-or-camera photo input.
+  app/components/models_page.py     About the models tab.
+
+
+3. CORE 1: FIELD PLANNER (NO SOIL TEST)
+---------------------------------------
+
+  3a. Data flow
+
+    Photo (EXIF GPS) / browser location / place search / typed coordinates
+            |
+            v
+    Location (lat, lon)   rounded to ~100 m for caching
+            |
+            +---------------+-----------------+------------------+
+            v               v                 v                  v   (in parallel)
+    Forecast (7 days,   Daily history     SoilGrids 0-30 cm   Place name
+    + 14 past days)     (6 years)         (or 4 points 2 km   (Nominatim)
+    cached 30 min       cached 1 day      away; cached 1 wk)  optional
+       required           required         optional: farmer
+                                           can pick a soil type
+            |               |                 |
+            |               v                 v
+            |       EcoCrop scores for 65 crops, both "rain only" and
+            |       "with watering", for today and the 1st of each of
+            |       the next 12 months
+            |               |
+            v               v
+    Weekly water plan   Crops to plant now, best rain-only month,
+    for chosen crop     trees that suit the place, full table
+            |               |
+            +-------+-------+
+                    v
+             Advisor summary -> field advice
+
+  3b. Crop scoring (agrismart/field/suitability.py)
+
+    For each crop and each of the last 5 years, start on today's date:
+      temperature: daily score D = trapezoid(mean temp; TMIN, TOPMN,
+                   TOPMX, TMAX). Annual crop: days until GMIN fully
+                   suitable days are collected = season length L;
+                   score = 1 - (L - GMIN)/(GMAX - GMIN), 0 if never.
+                   Perennial: mean D over a year (warmest 7 months for
+                   crops needing winter chill). Minus 0.1 per night below
+                   the killing temperature (0 C if EcoCrop has none),
+                   minus up to 0.5 for afternoons above TMAX.
+      rain:        season rain + soil water from the last 60 days' rain
+                   (capped by soil type) -> trapezoid(RMIN, ROPMN,
+                   ROPMX, RMAX). With watering, a shortfall scores 1.
+      soil:        pH factor 0.7-1.0 inside the absolute range, 0.3
+                   outside; texture factor 1 / 0.85 / 0.6.
+      year score = min(temperature, rain) x pH factor x texture factor
+    Crop score = mean of the year scores. Ties sort by watering needed.
+    Water use over the season = sum of Kc(day) x ET0(day) (FAO-56 curve).
+
+  3c. Weekly watering (agrismart/field/water.py)
+
+    dryness starts from when the field was last soaked: the farmer's
+    answer, else the last good rain (>= 10 mm) in the past 14 days,
+    else 'already dry'
+    each forecast day:  dryness += Kc(stage) x ET0 - effective rain
+      dryness < readily available water (20/35/50 mm by soil) -> no water
+      good rain (>= 60% chance) due in 2 days covers it         -> wait
+      otherwise                                                 -> water
+                                                    dryness mm, reset
+    Paddy rice: top up daily for crop use + 3 mm seepage.
+
+
+4. CORE 2: SOIL-TEST CROP RECOMMENDATION
+----------------------------------------
+
+    Crop_recommendation.csv
+            |
+            v
+    Stratified split 80% train / 20% test (seed 42)
+            |
+            v
+    agrismart/crop/compare.py: for each of 8 classifiers
+      (StandardScaler -> model): 5-fold CV accuracy, test accuracy,
+      log loss, confusions, ms per answer, size, and average top
+      confidence on 500 random readings ("unusual confidence")
+            |
+            v
+    Pick: drop models over 80% sure on random readings; most accurate
+          of the rest; a model within 0.5 points wins only if 2x faster
+            |
+            v
+    Random forest (300 trees): CV 99.32%, test 99.55%
+    (Naive Bayes had CV 99.49% but was 98% sure on random readings)
+            |
+            v
+    Permutation importance on the test split
+            |
+            v
+    models/crop_model.joblib = { pipeline, encoder, features,
+                                 importance, model_name }
+
+
+5. CORE 3: DISEASE DETECTION
+----------------------------
+
+  5a. Data and split (agrismart/disease/dataset.py)
+
+    PlantVillage (lab)   38 classes x up to 400 -> 70% / 15% / 15%
+    PlantDoc (field)     own test folder -> test; train folder -> 85% / 15%
+                         train / validation; repeated 2x in training
+    Plant check photos   Imagenette (not plants), flowers (other plants),
+                         generated screenshots/documents/noise -> 70/15/15
+
+  5b. Network comparison (agrismart/disease/compare.py)
+
+    For each of MobileNetV2, MobileNetV3Large, EfficientNetB0,
+    EfficientNetV2B0, ConvNeXtTiny (ImageNet weights, frozen):
+      features of every photo -> logistic regression on training features
+      -> lab and field validation and test accuracy, top-3, macro F1,
+         top confusions, ms per photo, size
+    Pick: networks within 3x the fastest per photo; best mean of lab and
+          field validation accuracy; within 1 point -> faster wins
+    -> EfficientNetB0
+
+  5c. Network and training (agrismart/disease/train.py)
+
+    Input 224 x 224 x 3 (pixels 0..255)
+      -> augmentation (training only): flips, rotation 15%, zoom 15%,
+         contrast 20%, brightness 15%
+      -> EfficientNetB0 base (its own scaling inside)
+      -> global average pooling (1,280 numbers)
+      -> dropout 30% -> dense, 38 classes, softmax
+
+    Stage 1 (linear probe): base frozen; features of training and
+      validation photos computed once; head trained on them with class
+      weights (field photos x2), early stopping on validation accuracy
+      that counts lab and field photos equally.
+    Stage 2 (fine-tune): top 40 base layers unfrozen (batch-norm layers
+      stay frozen), learning rate 0.00005, augmented photos, up to 15
+      epochs, stopping after 3 without improvement; kept only if it
+      beats stage 1.
+    Result: lab test 96.2%, field test 55.1%.
+
+  5d. Safety checks and calibration
+
+    From the finished model's features:
+      leaf reference  = up to 150 training lab photos per class + all
+                        training field photos (normalised, float16)
+      plant check     = logistic regression, plant vs not a plant
+      thresholds      = from validation photos only:
+        plant_min_probability = lowest of 0.5, 1st percentile (lab),
+                                3rd percentile (field), at least 0.15
+        leaf_reject_below     = lower of 0.5th percentile (lab) and
+                                2nd percentile (field) similarity
+        leaf_unsure_below     = 5th percentile (field) similarity
+    All stored in models/disease_classes.json, with the share of each
+    kind of test photo that gets each verdict.
+
+  5e. Prediction flow (Plant health tab)
+
+    Uploaded file or camera photo
+            |
+            v
+    File checks (agrismart/disease/images.py: load_upload)
+            |  fail -> plain-language error, stop
+            v
+    Fix rotation, RGB, centre-crop to square, 224 x 224
+            |
+            v
+    One pass through the network -> 38 probabilities + 1,280 features
+            |
+            +--> plant check: P(plant) < threshold -> "not a plant", stop
+            +--> leaf check: similarity < reject  -> "not a leaf the app
+            |                                        knows: <plants>", stop
+            +--> similarity < unsure or confidence < 50% -> best guess,
+            |                                        no advice
+            v
+    "ok": plant (sum of its classes' probabilities), condition,
+          confidence, next two possibilities, fact sheet, advisor
+
+
+6. THE ADVISOR (agrismart/advisor)
+----------------------------------
+
+    Model result (crops + readings, disease + confidence, or the field
+    summary: place, weather, soil, top crops, watering)
+            |
+            v
+    Build prompt = fixed instructions + model result
+            |
+            v
+    ANTHROPIC_API_KEY set? --yes--> Claude API --success--> show, "Claude"
+            | no / failed
+            v
+    GEMINI_API_KEY set?    --yes--> Gemini API --success--> show, "Gemini"
+            | no / failed
+            v
+    OLLAMA_MODEL set?      --yes--> Ollama at OLLAMA_HOST
+            |                                --success--> show, "Ollama"
+            | no / failed
+            v
+    Template advice (rule-based, always works) --> show, "Template"
+      disease templates use the fact sheet in agrismart/disease/knowledge.py
+
+
+7. DESIGN DECISIONS
+-------------------
+  - Training and serving are separate, joined only by saved files.
+  - Every model choice is made by a written rule over measured results,
+    and the measurements are saved next to the model.
+  - Accuracy alone doesn't pick a model: speed (the app runs on CPUs)
+    and honest confidence (the app warns when unsure) count too.
+  - The field planner uses a published method (FAO EcoCrop, FAO-56) on
+    measured weather rather than a model trained on the soil-test table,
+    whose climate values don't match real weather records.
+  - Field photos are kept in a separate test set, because lab accuracy
+    says little about photos taken by farmers.
+  - Safety thresholds are calibrated on validation photos when the model
+    is trained and stored with it, so retraining can't leave stale limits.
+  - Training writes to models/_new/ and moves files in only when every
+    step succeeds; the first version is kept in models/previous_v1/.
+  - Web calls have timeouts and plain-language errors; only the weather
+    is required, everything else has a fallback.
+  - Scaler and classifier are saved as one pipeline, and class lists are
+    saved next to their models.
+  - Package versions are pinned.
+  - Any unexpected error is caught and shown as a short message; details
+    go to logs/agrismart.log.
+
+
+8. FOLDER LAYOUT
+----------------
+  See the "Project structure" section of README.md for the annotated tree.
+
+
+9. QUALITY CONTROLS
+-------------------
+  - Automated tests (pytest) cover input validation, upload rejection,
+    GPS reading, soil and weather parsing with canned answers, the EcoCrop
+    scores on synthetic climates, the watering plan, the planner's
+    fallbacks, the model pick rules, the plant check, the leaf check,
+    advisor fallbacks, settings loading, and end-to-end runs of the web
+    page. No test needs the internet.
+  - Lint rules (ruff) keep the code style consistent.
+  - All runtime package versions are pinned.

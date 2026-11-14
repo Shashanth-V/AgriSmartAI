@@ -1,0 +1,42 @@
+{
+  "model": "Random forest",
+  "test_accuracy": 0.9955,
+  "cv_accuracy_mean": 0.9932,
+  "cv_accuracy_std": 0.0053,
+  "n_rows": 2200,
+  "crops": [
+    "apple",
+    "banana",
+    "blackgram",
+    "chickpea",
+    "coconut",
+    "coffee",
+    "cotton",
+    "grapes",
+    "jute",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "muskmelon",
+    "orange",
+    "papaya",
+    "pigeonpeas",
+    "pomegranate",
+    "rice",
+    "watermelon"
+  ],
+  "feature_importance": {
+    "N": 0.2123,
+    "P": 0.1203,
+    "K": 0.1599,
+    "temperature": 0.0085,
+    "humidity": 0.3106,
+    "ph": 0.0112,
+    "rainfall": 0.1773
+  },
+  "feature_importance_method": "permutation importance on the test split (share of the accuracy drop)",
+  "chosen_because": "Random forest is the most accurate model (99.32% cross-validation) that still says when it is unsure. Left out because they are over 80% sure even about readings that match no crop: Naive Bayes, k-nearest neighbours, Decision tree"
+}

@@ -1,0 +1,62 @@
+
+# ==============================
+# Environments and secrets
+# ==============================
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Streamlit secrets
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# ==============================
+# Runtime output
+# ==============================
+logs/
+*.log
+
+# ==============================
+# Training temporary output
+# ==============================
+models/_new/
+
+# ==============================
+# OS junk
+# ==============================
+.DS_Store
+._*
+Thumbs.db
+__MACOSX/
+
+# ==============================
+# Build output
+# ==============================
+build/
+dist/
+
+
+# Large raw ML datasets
+data/raw/
+
+# Temporary training files
+*.tmp
+*.bak

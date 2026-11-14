@@ -1,0 +1,9 @@
+[server]
+maxUploadSize = 15          # MB; the app also checks this with a friendly message
+
+[client]
+showErrorDetails = false    # never show stack traces to the user
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

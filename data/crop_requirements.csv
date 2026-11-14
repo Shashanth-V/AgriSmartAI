@@ -1,0 +1,66 @@
+key,name,local_name,scientific_name,group,tmin,topmn,topmx,tmax,ktmp,rmin,ropmn,ropmx,rmax,phmin,phopmn,phopmx,phmax,texture_best,texture_ok,gmin,gmax,perennial,needs_chill,paddy,kc_ini,kc_mid,kc_end
+rice,Rice,Dhan,Oryza sativa,Cereals & millets,10.0,20.0,30.0,36.0,,1000.0,1500.0,2000.0,4000.0,4.5,5.5,7.0,9.0,wide,wide,80,180,False,False,True,1.05,1.2,0.75
+wheat,Wheat,Gehun,Triticum aestivum,Cereals & millets,5.0,15.0,23.0,27.0,-5.0,300.0,750.0,900.0,1600.0,5.5,6.0,7.0,8.5,"medium, organic","heavy, medium",90,250,False,False,False,0.4,1.15,0.3
+maize,Maize,Makka,Zea mays,Cereals & millets,10.0,18.0,33.0,47.0,,400.0,600.0,1200.0,1800.0,4.5,5.0,7.0,8.5,,,65,150,False,False,False,0.3,1.2,0.5
+sorghum,Sorghum,Jowar,Sorghum bicolor,Cereals & millets,8.0,22.0,35.0,40.0,,300.0,400.0,600.0,700.0,5.0,5.5,7.5,8.0,"heavy, medium",wide,90,300,False,False,False,0.3,1.0,0.55
+pearl_millet,Pearl millet,Bajra,Pennisetum glaucum,Cereals & millets,12.0,25.0,35.0,40.0,0.0,200.0,400.0,900.0,1700.0,4.5,5.0,6.5,8.3,"medium, light","medium, light",60,120,False,False,False,0.3,1.0,0.3
+finger_millet,Finger millet,Ragi / Mandua,Eleusine coracana ssp. coracana,Cereals & millets,8.0,18.0,30.0,35.0,,300.0,500.0,1100.0,4300.0,5.5,6.0,7.0,8.2,medium,"heavy, medium, light",75,180,False,False,False,0.3,1.0,0.3
+foxtail_millet,Foxtail millet,Kangni,Setaria italica,Cereals & millets,5.0,16.0,26.0,35.0,,300.0,500.0,700.0,4000.0,5.5,6.0,6.8,8.3,"medium, light","heavy, medium, light",60,120,False,False,False,0.3,1.0,0.3
+barley,Barley,Jau,Hordeum vulgare,Cereals & millets,2.0,15.0,20.0,40.0,-5.0,200.0,500.0,1000.0,2000.0,6.0,6.5,7.5,8.0,medium,"heavy, medium, light",90,240,False,False,False,0.3,1.15,0.25
+chickpea,Chickpea,Chana,Cicer arietinum,Pulses,7.0,15.0,29.0,35.0,0.0,300.0,600.0,1000.0,1800.0,4.7,6.0,8.5,9.5,"heavy, medium","heavy, medium, light",90,180,False,False,False,0.4,1.0,0.35
+pigeon_pea,Pigeon pea,Tur / Arhar,Cajanus cajan,Pulses,10.0,18.0,38.0,45.0,,400.0,600.0,1500.0,4000.0,4.5,5.0,7.0,8.4,"medium, light","heavy, medium, light",90,365,False,False,False,0.4,1.05,0.4
+lentil,Lentil,Masoor,Lens culinaris,Pulses,5.0,15.0,29.0,32.0,,250.0,600.0,1000.0,2500.0,4.5,5.5,7.5,8.2,"heavy, medium","heavy, medium, light",70,240,False,False,False,0.4,1.1,0.3
+green_gram,Green gram,Moong,Vigna radiata,Pulses,8.0,21.0,36.0,40.0,,500.0,650.0,900.0,1250.0,4.3,5.5,6.2,8.3,"medium, organic","heavy, medium, light",50,120,False,False,False,0.4,1.05,0.35
+black_gram,Black gram,Urad,Vigna mungo,Pulses,8.0,22.0,35.0,40.0,,530.0,650.0,900.0,2430.0,4.5,5.5,6.5,7.5,"heavy, medium","heavy, medium",60,130,False,False,False,0.4,1.05,0.35
+cowpea,Cowpea,Lobia,Vigna unguiculata,Pulses,15.0,25.0,35.0,40.0,-1.0,300.0,500.0,1500.0,4100.0,4.0,5.5,7.5,8.8,"medium, light","heavy, medium, light, wide",30,240,False,False,False,0.4,1.05,0.6
+horse_gram,Horse gram,Kulthi,Macrotyloma uniflorum,Pulses,17.0,20.0,28.0,35.0,,300.0,500.0,1200.0,4300.0,5.0,5.5,7.0,8.0,"medium, light","heavy, medium, light",40,180,False,False,False,0.4,1.0,0.35
+moth_bean,Moth bean,Moth / Matki,Vigna aconitifolia,Pulses,13.0,24.0,32.0,45.0,,400.0,500.0,900.0,2500.0,5.0,6.5,7.5,8.0,light,"heavy, medium, light",60,90,False,False,False,0.4,1.0,0.35
+kidney_bean,Kidney bean,Rajma,Phaseolus vulgaris,Pulses,7.0,16.0,25.0,32.0,,300.0,500.0,2000.0,4300.0,4.0,5.5,7.5,9.0,"medium, organic","heavy, medium, light",50,270,False,False,False,0.4,1.15,0.35
+pea,Pea,Matar,Pisum sativum,Pulses,4.0,10.0,24.0,30.0,0.0,350.0,800.0,1200.0,2500.0,4.5,5.5,7.0,8.3,"heavy, medium, light","heavy, medium, light",60,140,False,False,False,0.5,1.15,1.1
+soybean,Soybean,Soyabean,Glycine max,Pulses,10.0,20.0,33.0,38.0,,450.0,600.0,1500.0,1800.0,4.5,5.5,6.5,8.4,"medium, organic","heavy, medium, light",75,180,False,False,False,0.4,1.15,0.5
+groundnut,Groundnut,Moongphali,Arachis hypogaea,Oilseeds,10.0,22.0,32.0,45.0,,400.0,600.0,1500.0,4000.0,4.5,5.5,6.5,8.5,medium,"heavy, medium, light, organic",90,150,False,False,False,0.4,1.15,0.6
+mustard,Mustard,Sarson / Rai,Brassica juncea,Oilseeds,7.0,15.0,28.0,40.0,0.0,500.0,700.0,2400.0,4200.0,5.0,5.5,6.5,8.0,"medium, organic","heavy, medium, light",50,100,False,False,False,0.35,1.05,0.35
+sesame,Sesame,Til,Sesamum indicum,Oilseeds,10.0,20.0,30.0,40.0,,300.0,500.0,1000.0,1500.0,4.5,5.5,7.5,8.0,medium,"heavy, medium, light",40,180,False,False,False,0.35,1.1,0.25
+sunflower,Sunflower,Surajmukhi,Helianthus annuus,Oilseeds,5.0,17.0,34.0,45.0,0.0,300.0,600.0,1000.0,1600.0,5.5,6.0,7.5,8.0,"medium, light","heavy, medium, light",70,200,False,False,False,0.35,1.05,0.35
+castor,Castor,Arandi,Ricinus communis,Oilseeds,15.0,20.0,30.0,39.0,0.0,400.0,600.0,1000.0,2000.0,4.5,5.0,6.5,8.0,medium,"heavy, medium, light",140,210,False,False,False,0.35,1.15,0.55
+linseed,Linseed,Alsi,Linum usitatissimum,Oilseeds,5.0,16.0,24.0,30.0,-1.0,250.0,500.0,800.0,1300.0,5.5,6.0,6.5,7.0,"heavy, medium","heavy, medium",80,180,False,False,False,0.35,1.1,0.25
+safflower,Safflower,Kusum,Carthamus tinctorius,Oilseeds,5.0,20.0,32.0,45.0,-2.0,300.0,600.0,1000.0,1400.0,5.0,6.5,7.5,8.0,"medium, light","heavy, medium, light",120,245,False,False,False,0.35,1.1,0.25
+niger,Niger seed,Ramtil,Guizotia abyssinica,Oilseeds,11.0,18.0,26.0,34.0,,500.0,1000.0,1300.0,3000.0,5.0,5.5,6.5,7.5,medium,"heavy, medium, light",90,150,False,False,False,0.35,1.05,0.35
+cotton,Cotton,Kapas,Gossypium hirsutum,Fibre & cash crops,15.0,22.0,36.0,42.0,,450.0,750.0,1200.0,1500.0,5.0,6.0,7.5,9.5,"heavy, medium","heavy, medium, light, organic",150,200,False,False,False,0.35,1.18,0.6
+sugarcane,Sugarcane,Ganna,Saccharum officinarum,Fibre & cash crops,15.0,24.0,37.0,41.0,0.0,1000.0,1500.0,2000.0,5000.0,4.5,5.0,8.0,9.0,,,210,365,False,False,False,0.4,1.25,0.75
+jute,Jute,Pat / Jute,Corchorus capsularis,Fibre & cash crops,13.0,20.0,37.0,45.0,,900.0,1500.0,3000.0,3600.0,5.0,6.5,7.0,8.6,"heavy, medium","heavy, medium, light",80,150,False,False,False,0.4,1.1,0.6
+guar,Cluster bean,Guar,Cyamopsis tetragonoloba,Fibre & cash crops,10.0,25.0,35.0,45.0,,400.0,500.0,800.0,2700.0,5.5,7.5,8.0,8.5,"medium, light","heavy, medium, light",90,160,False,False,False,0.4,1.05,0.5
+potato,Potato,Aloo,Solanum tuberosum,Vegetables,7.0,15.0,25.0,30.0,0.0,250.0,500.0,800.0,2000.0,4.2,5.0,6.2,8.5,"medium, organic","heavy, medium, light",90,160,False,False,False,0.5,1.15,0.75
+tomato,Tomato,Tamatar,Lycopersicon esculentum,Vegetables,7.0,20.0,27.0,35.0,,400.0,600.0,1300.0,1800.0,5.0,5.5,6.8,7.5,"medium, organic","heavy, medium, light",70,150,False,False,False,0.6,1.15,0.8
+onion,Onion,Pyaz,Allium cepa,Vegetables,4.0,12.0,25.0,30.0,,300.0,350.0,600.0,2800.0,4.3,6.0,7.0,8.3,"medium, organic","wide, organic",85,175,False,False,False,0.7,1.05,0.75
+brinjal,Brinjal,Baingan,Solanum melongena,Vegetables,9.0,20.0,35.0,40.0,,800.0,1200.0,1600.0,4000.0,4.3,5.5,6.8,8.5,"medium, organic","heavy, medium, light",70,120,False,False,False,0.6,1.05,0.9
+okra,Okra,Bhindi,Abelmoschus esculentus,Vegetables,12.0,20.0,30.0,35.0,,300.0,600.0,1200.0,2500.0,4.5,5.5,7.0,8.7,"heavy, medium, light, organic","heavy, medium, light",50,180,False,False,False,0.5,1.05,0.8
+chilli,Chilli,Mirch,Capsicum annuum,Vegetables,8.0,17.0,30.0,35.0,,500.0,600.0,1250.0,1700.0,4.5,5.5,6.8,7.0,"medium, organic","medium, light",60,180,False,False,False,0.6,1.05,0.9
+cabbage,Cabbage,Patta gobhi,Brassica oleracea var. capitata,Vegetables,7.0,15.0,24.0,32.0,-1.0,300.0,500.0,1000.0,2500.0,5.0,6.0,7.5,8.3,"medium, organic","heavy, medium, light",60,200,False,False,False,0.7,1.05,0.95
+cauliflower,Cauliflower,Phool gobhi,Brassica oleracea var. botrytis,Vegetables,5.0,10.0,25.0,30.0,-5.0,450.0,600.0,1100.0,1900.0,5.5,6.0,7.0,8.5,medium,"heavy, medium, light",60,120,False,False,False,0.7,1.05,0.95
+cucumber,Cucumber,Kheera,Cucumis sativus,Vegetables,6.0,18.0,32.0,38.0,,400.0,1000.0,1200.0,4300.0,4.5,6.0,7.5,8.7,"medium, organic","heavy, medium, light",40,180,False,False,False,0.6,1.0,0.75
+watermelon,Watermelon,Tarbooz,Citrullus lanatus,Vegetables,15.0,20.0,35.0,40.0,,400.0,500.0,700.0,1800.0,5.5,6.0,7.0,7.5,medium,light,80,110,False,False,False,0.4,1.0,0.75
+bottle_gourd,Bottle gourd,Lauki,Lagenaria siceraria,Vegetables,12.0,19.0,27.0,38.0,,700.0,1200.0,1800.0,2800.0,4.5,5.5,7.0,7.5,"medium, light","heavy, medium, light, organic",60,120,False,False,False,0.5,1.0,0.8
+garlic,Garlic,Lehsun,Allium sativum,Vegetables,7.0,18.0,30.0,35.0,-5.0,500.0,750.0,1600.0,2700.0,5.0,6.0,6.6,8.5,"medium, light","heavy, medium, light",90,120,False,False,False,0.7,1.0,0.7
+carrot,Carrot,Gajar,Daucus carota,Vegetables,3.0,15.0,24.0,30.0,0.0,400.0,600.0,1200.0,4000.0,4.2,5.8,6.8,8.7,"medium, organic","heavy, medium, light",40,150,False,False,False,0.7,1.05,0.95
+radish,Radish,Mooli,Raphanus sativus,Vegetables,10.0,12.0,26.0,37.0,,800.0,1000.0,1500.0,2800.0,4.3,6.0,7.0,8.3,"medium, light","heavy, medium, light",50,80,False,False,False,0.7,0.9,0.85
+sweet_potato,Sweet potato,Shakarkand,Ipomoea batatas,Vegetables,10.0,18.0,28.0,38.0,5.0,350.0,750.0,2000.0,5000.0,4.0,5.0,7.0,8.7,,,80,170,False,False,False,0.5,1.15,0.65
+cassava,Cassava (tapioca),Simla aloo / Kappa,Manihot esculenta,Vegetables,10.0,20.0,29.0,35.0,0.0,500.0,1000.0,1500.0,5000.0,4.0,5.5,8.0,9.0,"medium, light","heavy, medium, light, organic",180,365,False,False,False,0.3,0.8,0.3
+turmeric,Turmeric,Haldi,Curcuma longa,Spices,18.0,20.0,28.0,32.0,,800.0,1000.0,2000.0,3000.0,5.5,6.0,7.0,7.5,"medium, organic","medium, light",270,300,False,False,False,0.5,1.05,0.75
+ginger,Ginger,Adrak,Zingiber officinale,Spices,13.0,19.0,29.0,35.0,,700.0,1400.0,3000.0,4000.0,4.3,6.0,7.0,7.5,"medium, organic","heavy, medium, light",270,365,False,False,False,0.5,1.05,0.75
+coriander,Coriander,Dhaniya,Coriandrum sativum,Spices,4.0,15.0,25.0,32.0,0.0,300.0,500.0,1400.0,2600.0,4.0,5.5,7.5,8.0,medium,"heavy, medium, light",35,140,False,False,False,0.7,1.0,0.9
+black_pepper,Black pepper,Kali mirch,Piper nigrum,Spices,10.0,22.0,35.0,40.0,,2000.0,2500.0,4000.0,5500.0,5.0,6.0,7.0,7.5,"heavy, medium","heavy, medium, light",365,365,True,False,False,0.9,0.9,0.9
+banana,Banana,Kela,Musa acuminata,Fruits & plantation crops,12.0,23.0,33.0,42.0,1.0,650.0,1200.0,3600.0,5000.0,4.0,5.5,7.5,8.4,"medium, organic","heavy, medium, light",365,365,True,False,False,0.5,1.1,1.0
+mango,Mango,Aam,Mangifera indica,Fruits & plantation crops,8.0,24.0,30.0,48.0,0.0,300.0,600.0,1500.0,2600.0,4.3,5.5,7.5,8.5,"medium, light","heavy, medium, light",365,365,True,False,False,0.8,0.85,0.8
+coconut,Coconut,Nariyal,Cocos nucifera,Fruits & plantation crops,14.0,22.0,34.0,38.0,0.0,650.0,1200.0,2400.0,4000.0,4.3,5.0,8.0,8.7,"medium, light","heavy, medium, light",365,365,True,False,False,0.95,0.95,0.95
+papaya,Papaya,Papita,Carica papaya,Fruits & plantation crops,12.0,21.0,30.0,44.0,-1.0,1000.0,1500.0,2500.0,3000.0,4.5,5.5,7.0,8.0,"medium, organic","heavy, medium, light",365,365,True,False,False,0.6,1.0,0.9
+guava,Guava,Amrood,Psidium guajava,Fruits & plantation crops,10.0,20.0,33.0,45.0,-1.0,400.0,1000.0,3000.0,5000.0,4.0,5.5,7.5,8.5,"medium, organic","heavy, medium, light",365,365,True,False,False,0.7,0.85,0.8
+pomegranate,Pomegranate,Anar,Punica granatum,Fruits & plantation crops,8.0,23.0,32.0,40.0,0.0,400.0,900.0,1200.0,4200.0,5.8,6.5,7.5,8.5,"heavy, medium","heavy, medium, light",365,365,True,False,False,0.6,0.8,0.7
+grapes,Grapes,Angoor,Vitis vinifera,Fruits & plantation crops,10.0,18.0,30.0,38.0,-3.0,400.0,700.0,850.0,1200.0,4.5,5.5,7.5,8.5,"medium, organic","heavy, medium, light",365,365,True,False,False,0.3,0.85,0.45
+orange,Orange,Santra,Citrus sinensis,Fruits & plantation crops,13.0,20.0,30.0,38.0,0.0,450.0,1200.0,2000.0,2700.0,4.0,5.0,6.0,8.3,"medium, light","heavy, medium, light",365,365,True,False,False,0.7,0.65,0.7
+lime,Lime,Nimbu,Citrus aurantifolia,Fruits & plantation crops,13.0,26.0,32.0,38.0,,700.0,2200.0,2700.0,3700.0,4.8,6.0,6.5,8.3,"medium, light","heavy, medium, light",365,365,True,False,False,0.7,0.65,0.7
+apple,Apple,Seb,Malus domestica,Fruits & plantation crops,8.0,14.0,27.0,33.0,-2.0,500.0,700.0,2500.0,3200.0,4.5,6.0,7.0,8.0,"medium, light","heavy, medium, light",365,365,True,True,False,0.6,0.95,0.75
+cashew,Cashew,Kaju,Anacardium occidentale,Fruits & plantation crops,5.0,15.0,35.0,46.0,,400.0,750.0,1600.0,4000.0,3.8,4.5,6.5,8.7,"medium, light","heavy, medium, light",365,365,True,False,False,0.8,0.85,0.8
+arecanut,Arecanut,Supari,Areca catechu,Fruits & plantation crops,7.0,16.0,33.0,39.0,,750.0,1500.0,3000.0,5000.0,4.5,5.5,6.0,6.8,"heavy, medium","heavy, medium, light",365,365,True,False,False,0.9,0.95,0.95
+coffee,Coffee,Coffee,Coffea arabica,Fruits & plantation crops,10.0,14.0,28.0,34.0,,750.0,1400.0,2300.0,4200.0,4.3,5.5,7.0,8.4,"medium, organic","medium, light",365,365,True,False,False,0.9,0.95,0.95
+tea,Tea,Chai,Camellia sinensis,Fruits & plantation crops,8.0,20.0,30.0,35.0,0.0,1000.0,1400.0,2000.0,5000.0,4.0,4.5,5.5,6.0,"heavy, medium, light","heavy, medium, light",365,365,True,False,False,0.95,1.0,1.0

@@ -1,0 +1,186 @@
+AGRISMART AI - PART 1: THE BASICS OF ARTIFICIAL INTELLIGENCE
+=============================================================
+
+This guide assumes no background in computers or mathematics beyond the
+everyday. Read it in order: each section builds on the one before it.
+Part 2 (2_How_AgriSmart_Works.txt) then applies these ideas to this project.
+
+
+1. WHAT A COMPUTER PROGRAM NORMALLY IS
+--------------------------------------
+A normal program is a list of instructions written by a person. The person
+decides every rule in advance, and the computer follows those rules exactly.
+If the person did not think of a situation, the program cannot handle it.
+
+This works well when the rules are known and can be written down. It fails
+when the rules are too many, too subtle, or simply unknown to the person
+writing the program.
+
+
+2. WHAT ARTIFICIAL INTELLIGENCE MEANS HERE
+------------------------------------------
+Artificial intelligence (AI) is a broad name for programs that do tasks
+which normally need human judgement: recognising what is in a picture,
+choosing between options, or writing language.
+
+The part of AI used in this project is called MACHINE LEARNING. In machine
+learning, a person does not write the rules. Instead, the person gives the
+computer a large collection of past records together with the correct
+answers, and the computer works out the rules by itself. The result of that
+process is called a MODEL. A model is the learned set of rules, stored as
+numbers in a file, that can then be applied to new records it has never seen.
+
+
+3. DATA
+-------
+DATA is the collection of past records the computer learns from. Data is
+usually organised as a table:
+
+  - Each ROW is one record (one observation of the world).
+  - Each COLUMN is one property that was measured for every record.
+
+A DATASET is one such collection prepared for learning. The quality of the
+model can never be better than the quality of its data. If the data is
+wrong, incomplete or unrepresentative, the model learns wrong rules.
+
+
+4. FEATURES AND LABELS
+----------------------
+The columns of a dataset play two different roles.
+
+  - FEATURES are the columns the model is allowed to look at. They are the
+    inputs: the facts that are known at the moment a decision is needed.
+  - The LABEL is the column the model must learn to produce. It is the
+    output: the answer that, in the past records, was already known.
+
+Learning means discovering how the features relate to the label, so that
+when a new record arrives with features but no label, the model can supply
+the label itself. This kind of learning, from records with known answers,
+is called SUPERVISED LEARNING.
+
+When the label is one of a fixed set of categories, the task is called
+CLASSIFICATION, and each category is called a CLASS. Both models in this
+project are classifiers.
+
+
+5. NUMBERS ARE ALL A COMPUTER UNDERSTANDS
+-----------------------------------------
+Computers only work with numbers. Every kind of input therefore has to be
+turned into numbers before a model can use it.
+
+  - Measurements are already numbers.
+  - Category names (text) are given a number each. This is called ENCODING.
+    After the model answers with a number, the number is turned back into
+    the name. The tool that keeps this two-way mapping is an ENCODER.
+  - Pictures are grids of tiny coloured dots called PIXELS. Each pixel is
+    stored as three numbers: the strength of red, green and blue light.
+    A picture is therefore a large block of numbers.
+
+
+6. TRAINING
+-----------
+TRAINING is the process in which the model learns from data. The model
+starts with rules that are poor or random. It looks at the training
+records, compares its own answers with the correct labels, measures how
+wrong it was, and adjusts its internal numbers to be less wrong. This is
+repeated many times until the answers stop improving.
+
+The internal numbers that get adjusted are called PARAMETERS (or WEIGHTS).
+Settings that a person chooses before training, which control how the
+learning happens, are called HYPERPARAMETERS.
+
+The measure of how wrong the model is during training is called the LOSS.
+Training is the act of making the loss smaller.
+
+
+7. TESTING: WHY SOME DATA IS HIDDEN FROM THE MODEL
+--------------------------------------------------
+A model could simply memorise its training records and still be useless
+on new ones. To find out how well it will do on records it has never seen,
+part of the data is set aside before training and never shown to it.
+
+  - The TRAINING SET is the part the model learns from.
+  - The TEST SET (or VALIDATION SET) is the part kept hidden. After
+    training, the model answers it, and its answers are compared with the
+    true labels.
+
+This split is made at random but in a balanced way, so that every class
+appears in both parts in the same proportion. This is called a STRATIFIED
+split.
+
+CROSS-VALIDATION repeats this idea several times: the training data is cut
+into equal parts, and each part takes a turn as the hidden part while the
+model trains on the rest. The average result is more trustworthy than a
+single split.
+
+
+8. MEASURING A MODEL
+--------------------
+ACCURACY is the share of hidden records the model labelled correctly. It is
+written as a percentage.
+
+Accuracy alone can hide problems with individual classes, so two more
+measures are used per class:
+
+  - PRECISION: of all the times the model gave this class, the share that
+    were right.
+  - RECALL: of all the records that truly belong to this class, the share
+    the model found.
+
+A model that does very well on its training set but poorly on the hidden
+set has learned details that do not carry over to new data. This is called
+OVERFITTING. A model that does poorly on both has not learned enough, which
+is called UNDERFITTING. The goal is a model that does equally well on both.
+
+
+9. CONFIDENCE AND PROBABILITY
+-----------------------------
+Most classifiers do not only give one answer. They give a score for every
+class, and the scores add up to 100%. Each score is the model's PROBABILITY
+or CONFIDENCE that the record belongs to that class. The class with the
+highest score is the model's answer. The other scores show the next most
+likely answers and how sure the model is.
+
+High confidence is not a guarantee of being right. It only means the new
+record closely resembles the training records of that class.
+
+
+10. PREDICTION (ALSO CALLED INFERENCE)
+--------------------------------------
+Once trained, the model is saved to a file. Using the saved model to
+produce answers for new records is called PREDICTION or INFERENCE. This is
+fast; the slow, expensive part is training, which only has to happen once.
+
+
+11. GENERATIVE AI AND LANGUAGE MODELS
+-------------------------------------
+The models described so far choose an answer from a fixed list. A
+different kind of AI, called GENERATIVE AI, produces new content.
+
+A LARGE LANGUAGE MODEL (LLM) is a generative model trained on an enormous
+amount of written text. It has learned the patterns of language well
+enough that, given some text, it can continue it in a sensible way. This
+lets it answer questions and write explanations.
+
+The text given to a language model is called a PROMPT. The model's answer
+depends heavily on what the prompt contains, so programs that use language
+models carefully build the prompt from the facts they want discussed and
+the style of answer they want.
+
+Language models can be used in two ways:
+
+  - Through an API (Application Programming Interface): the program sends
+    the prompt over the internet to a company's computers and receives the
+    answer. This needs an API KEY, a secret code that identifies the user
+    and is used for billing.
+  - Locally: the model file is downloaded and runs on the user's own
+    computer. This needs no internet or key, but needs a capable computer.
+
+Language models can state wrong things confidently. Their output should be
+treated as advice to check, not as fact.
+
+
+12. WHERE TO GO NEXT
+--------------------
+Part 2 explains how these ideas are used inside AgriSmart AI.
+Part 3 shows how all the pieces of the project are connected.

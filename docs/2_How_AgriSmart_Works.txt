@@ -1,0 +1,501 @@
+AGRISMART AI - PART 2: HOW THE PROJECT WORKS
+============================================
+
+Read Part 1 (1_AI_Basics.txt) first. This part uses its terms freely.
+
+
+1. WHAT THE PROJECT DOES
+------------------------
+AgriSmart AI answers three questions a farmer may have, and then explains
+the answer in plain language:
+
+  1. What should I grow here now, and how much should I water?  (the
+     FIELD PLANNER, section 17). It needs only the field's location, not
+     a soil test, because most small farmers never get one.
+  2. Which crop suits these soil test readings?  (the CROP RECOMMENDATION
+     part, for farmers who do have a soil test card)
+  3. Is this plant diseased, and with what?  (the DISEASE DETECTION part)
+
+Questions 2 and 3 are answered by trained models. Question 1 uses a
+published scientific method on live weather and soil maps. A further
+component, the ADVISOR, turns each answer into practical guidance. All of
+them are reached through one web page, the APP. Section 18 explains how
+the best model was chosen for each job.
+
+
+2. THE CROP DATASET
+-------------------
+The crop model learns from a table of 2,200 records. Each record describes
+the conditions of one field and the crop that suited those conditions.
+
+The seven FEATURES are:
+
+  - N, P, K: the amounts of nitrogen, phosphorus and potassium in the
+    soil. These are the three main nutrients plants take from soil.
+  - temperature: average air temperature, in degrees Celsius.
+  - humidity: relative humidity of the air, in percent.
+  - ph: soil pH, which measures how acidic or alkaline the soil is on a
+    scale from 0 to 14, with 7 being neutral.
+  - rainfall: rainfall, in millimetres.
+
+The LABEL is the crop name. There are 22 crops (22 classes), with 100
+records each, so every crop is equally represented.
+
+
+3. PREPARING THE CROP DATA
+--------------------------
+Two preparation steps happen before learning.
+
+ENCODING THE LABEL. The 22 crop names are turned into the numbers 0 to 21
+by a LabelEncoder. The same encoder is saved with the model so that its
+numeric answers can be turned back into crop names.
+
+SCALING THE FEATURES. The features are measured in very different units
+and ranges. Rainfall runs into the hundreds, while pH stays below 14.
+SCALING converts every feature to a common range so that no feature counts
+more simply because its numbers are larger. The method used, called
+STANDARD SCALING, subtracts each feature's average and divides by how
+widely that feature varies. After this, every feature is centred on zero
+with a similar spread. The scaler remembers the averages and spreads it
+learned from the training data, and applies exactly the same conversion to
+every new input.
+
+The scaler and the model are joined into one PIPELINE, a single object
+that always scales first and predicts second. This guarantees the two
+steps can never be applied out of order or with mismatched settings.
+
+
+4. HOW THE CROP MODEL DECIDES: DECISION TREES
+---------------------------------------------
+The crop model is built from DECISION TREES.
+
+A decision tree is a sequence of yes-or-no questions about the features.
+Each question compares one feature with a threshold. Depending on the
+answer, the next question is chosen, and so on, until the path reaches an
+end point called a LEAF. Each leaf holds a class.
+
+During training, the tree is grown from the top. At each step, the
+algorithm tries many possible questions and keeps the one that best
+separates the training records into groups dominated by a single class.
+The measure of how mixed a group is, is called IMPURITY. Each chosen
+question is the one that lowers impurity the most. Growing stops when the
+groups are pure or too small to split.
+
+A single tree tends to overfit: it can grow questions that fit its own
+training records perfectly but do not carry over to new data.
+
+
+5. THE RANDOM FOREST
+--------------------
+A RANDOM FOREST solves the overfitting of single trees by training many
+trees and combining them. This project uses 300 trees.
+
+Two sources of randomness make the trees different from each other:
+
+  - Each tree is trained on a random sample of the training records,
+    drawn with replacement, so some records repeat and some are left out.
+    This is called BOOTSTRAPPING.
+  - At each question, each tree may only choose from a random subset of
+    the features.
+
+Because each tree sees the data slightly differently, each makes different
+mistakes. When all 300 trees vote, the individual mistakes largely cancel
+out and the shared, true patterns remain. Combining many models in this
+way is called an ENSEMBLE.
+
+The forest's confidence for a crop is the share of trees (more precisely,
+the average of the trees' leaf proportions) that point to that crop. The
+app shows the three crops with the highest confidence.
+
+
+6. FEATURE IMPORTANCE
+---------------------
+FEATURE IMPORTANCE says how much the model relies on each feature. The
+app measures it by PERMUTATION: it takes the hidden test records, shuffles
+one feature's values between records (so that feature becomes useless
+noise), and sees how much accuracy drops. The bigger the drop, the more
+the model depends on that feature. The drops are divided so they add up
+to 100%. This works for any kind of model, not only random forests.
+
+For this dataset, humidity matters most, followed by nitrogen, rainfall,
+potassium and phosphorus; pH and temperature matter little because other
+features already separate the crops. Feature importance describes what the
+model relies on overall; it is not a statement about any single field.
+
+
+7. HOW WELL THE CROP MODEL DOES
+-------------------------------
+80% of the records were used for training and 20% (440 records) were
+hidden for testing, in a stratified split. On the hidden records the model
+was correct 99.55% of the time. Five-fold cross-validation on the training
+part gave 99.32%, which confirms the result is not due to a lucky split.
+
+Such a high score reflects how cleanly this particular dataset separates
+the crops. Real fields with noisy measurements will give less certain
+results, so the confidence scores matter. Section 18 explains why a model
+that can show low confidence was preferred over a slightly more accurate
+one that can't.
+
+
+8. THE DISEASE DATASET
+----------------------
+The disease model learns from photographs of plant leaves from two public
+collections:
+
+  - PLANTVILLAGE: single leaves photographed on plain backgrounds in a
+    lab. This project uses up to 400 photos for each of its 38 classes
+    (14,731 photos). Each class is one plant combined with one condition:
+    healthy, or a named disease. The 14 plants are apple, blueberry,
+    cherry, corn (maize), grape, orange, peach, bell pepper, potato,
+    raspberry, soybean, squash, strawberry and tomato.
+  - PLANTDOC: 2,578 photos taken in real fields and gardens, with busy
+    backgrounds, shadows and several leaves in view. Its classes were
+    matched to the PlantVillage ones. These matter because farmers'
+    photos look like PlantDoc, not like a lab.
+
+The images are the features (as blocks of pixel numbers) and the class
+each image belongs to is its label.
+
+The photos are split into three groups that never overlap: TRAINING
+photos the model learns from, VALIDATION photos used to make choices
+during training, and TEST photos used only once, at the very end, to
+measure how well the finished model does. PlantDoc comes with its own
+test photos, so the field-photo score is measured on photos from a
+different source than most of the training data.
+
+
+9. NEURAL NETWORKS
+------------------
+Images are too large and complex for decision trees. The disease model is
+a NEURAL NETWORK.
+
+A neural network is made of many small units called NEURONS, arranged in
+LAYERS. Each neuron receives numbers from the previous layer, multiplies
+each by a weight, adds them up, and passes the result through a simple
+fixed function called an ACTIVATION. The output goes to the next layer.
+
+  - The INPUT LAYER receives the raw numbers (the pixels).
+  - HIDDEN LAYERS transform them step by step.
+  - The OUTPUT LAYER has one neuron per class. A final function called
+    SOFTMAX turns the output numbers into probabilities that add up to
+    100%.
+
+Training adjusts every weight. After each batch of images, the network
+measures its loss, then calculates for every weight which direction of
+change would reduce the loss. This calculation is called
+BACKPROPAGATION. Each weight is then moved a small step in that
+direction. This is called GRADIENT DESCENT, and the size of the step is
+the LEARNING RATE. One full pass over all training images is an EPOCH.
+
+A network with many hidden layers is called a DEEP neural network, and
+using such networks is called DEEP LEARNING.
+
+
+10. CONVOLUTIONAL NEURAL NETWORKS
+---------------------------------
+Images have structure: nearby pixels belong together. A CONVOLUTIONAL
+NEURAL NETWORK (CNN) is a neural network designed around this.
+
+Instead of connecting every pixel to every neuron, a convolutional layer
+slides small grids of weights, called FILTERS, across the image. Each
+filter responds strongly wherever its own pattern appears, wherever that
+is in the image. The output of each filter is a FEATURE MAP showing where
+its pattern was found.
+
+Layers are stacked. The first layers detect simple patterns such as edges
+and colour changes. Later layers combine those into textures, spots and
+shapes, and the last layers into whole structures. Between layers, the
+feature maps are reduced in size, which keeps the strongest signals and
+lowers the amount of computation.
+
+
+11. TRANSFER LEARNING AND EFFICIENTNETB0
+----------------------------------------
+Training a CNN from nothing needs millions of images and a great deal of
+computing time. TRANSFER LEARNING avoids this.
+
+EfficientNetB0 is a CNN that has already been trained by its authors on
+ImageNet, a collection of over a million photographs in 1,000 everyday
+categories. In that training, its layers learned to detect edges,
+textures, shapes and structures in general. Those detectors are useful
+for any photograph, including leaves.
+
+This project keeps EfficientNetB0's learned layers (called the BASE) and
+removes its original output layer. In its place, it adds:
+
+  - a GLOBAL AVERAGE POOLING layer, which turns the base's final feature
+    maps into one list of 1,280 numbers summarising the image;
+  - a DROPOUT layer, which during training randomly switches off 30% of
+    those numbers at each step, so the model cannot depend on any single
+    one. This reduces overfitting;
+  - a new output layer with 38 neurons, one per leaf class.
+
+The first version of the app used MobileNetV2, an older and smaller
+network. Section 18 explains how five networks were compared and why
+EfficientNetB0 was chosen.
+
+
+12. HOW THE DISEASE MODEL WAS TRAINED
+-------------------------------------
+Every image is centre-cropped to a square and resized to 224 by 224
+pixels, exactly as the app does with uploaded photos.
+
+DATA AUGMENTATION is applied to the training images in stage 2: each time
+an image is shown, it is randomly flipped, rotated, zoomed, and made a
+little brighter or darker or more or less contrasty. The model therefore
+never sees exactly the same image twice, which helps it learn the disease
+itself rather than the exact photo. Field photos are shown twice as often
+as lab photos, because they are fewer and closer to what farmers upload.
+
+Training happens in two stages:
+
+  STAGE 1 - LINEAR PROBE. The base's weights are locked (FROZEN). Every
+  training photo is passed through the base once and its 1,280 numbers
+  are stored. The new output layer then learns from these stored numbers,
+  which takes seconds instead of hours.
+
+  STAGE 2 - FINE-TUNING. The top 40 layers of the base are unlocked and
+  trained together with the output layer, using a learning rate 20 times
+  smaller, on augmented photos. This lets the high-level detectors adjust
+  to leaf-specific patterns without destroying what they already know.
+  Training stops early when the validation score stops improving.
+
+Starting fine-tuning from an already-trained output layer is known to
+keep the network better at unfamiliar photos than fine-tuning from
+scratch (the "LP-FT" method).
+
+The validation score counts lab and field photos equally, so the model is
+chosen for both. The finished model was correct on 96.2% of the lab
+test photos and 55.1% of the field test photos it had never seen.
+On the 12 classes the first version knew, it scores 94.4% on lab
+photos (first version: 89.8%) and 49.4% on field photos (first
+version: 35.6%).
+
+
+13. THE ADVISOR
+---------------
+The two models produce labels and confidence scores. The advisor turns
+these into guidance a farmer can act on.
+
+The advisor builds a PROMPT that contains the model's result (the top
+crops with their confidence and the soil readings, or the detected
+condition with its confidence) and instructions on the kind of answer
+wanted: short, practical points, and a reminder to consult a local
+agricultural expert. It sends this prompt to a language model and shows
+the reply.
+
+It can use three language models, tried in this order:
+
+  1. Claude, through Anthropic's API, if an Anthropic API key is set.
+  2. Gemini, through Google's API, if a Gemini API key is set.
+  3. A local model run by Ollama on the user's own computer, if a model
+     name is set.
+
+If none is set, or every one fails, the advisor uses TEMPLATE ADVICE:
+fixed, pre-written guidance chosen by simple rules. For crops, it shows a
+care tip for the top crop and adds warnings when soil readings are outside
+healthy ranges. For leaves, it uses a fact sheet for each of the 26
+diseases: what causes it, what to do now, which widely approved treatments
+to ask about, and how to prevent it next season. For the field planner, it
+summarises the best crop, its watering needs and simple soil care. This
+FALLBACK means the app always gives some advice, even offline and without
+keys.
+
+Settings such as API keys are read from a file named .env in the project
+folder, so they are never written into the program itself.
+
+
+14. THE APP
+-----------
+The app is built with STREAMLIT, a tool that turns a Python program into a
+web page. It runs on the user's own computer and is opened in a web
+browser at the address http://localhost:8501 ("localhost" means "this
+computer").
+
+When the app starts, it loads the saved models from the models folder
+once and keeps them in memory, so each prediction is immediate.
+
+  WHAT TO GROW TAB. The user adds a photo of the field, presses "Use my
+  current location", or searches for a village. The app looks up the
+  weather and soil, shows them, ranks crops for planting now, and plans
+  the week's watering (section 17).
+
+  PLANT HEALTH TAB. The user uploads a leaf photo or takes one with the
+  device camera. The app checks it is a plant, names the plant, then the
+  condition with its confidence and the next two possibilities, explains
+  the disease and asks the advisor for guidance.
+
+  SOIL TEST TAB. The user enters seven soil and climate values. The app
+  passes them through the crop pipeline, shows the three best crops, the
+  feature importance chart, and the advisor's guidance.
+
+  ABOUT THE MODELS TAB. Shows how each model scored and why it was chosen.
+
+The sidebar shows which advisor source is active.
+
+
+15. PROTECTING AGAINST WRONG INPUTS
+-----------------------------------
+A classifier always answers with one of the classes it knows, even when
+the input has nothing to do with them. Given a photo that is not a leaf,
+the disease model would still name a leaf disease, often with high
+confidence. The app therefore checks every input before trusting the
+model's answer. The checks run in this order.
+
+THE PLANT CHECK. Just before its output layer, the disease model turns
+every photo into a list of 1,280 numbers that describe what the photo
+contains. A second, very small model (a logistic regression) was trained
+on these numbers to answer one question: is this a plant? It learned from
+leaves and flowers (yes) and from about 1,000 everyday photos of people,
+animals, buildings and objects plus generated screenshots, documents,
+charts and noise (no). If the answer is no, the app says the photo isn't
+a plant and stops.
+
+THE LEAF CHECK. Photos with similar content produce similar lists of
+numbers. The app keeps the lists of about 7,700 training leaves. For a new
+photo, it measures how similar its list is to the five most similar
+training photos, using a measure called COSINE SIMILARITY, which compares
+the direction of two lists of numbers and gives 1 for identical directions
+and lower values for different ones. Leaves of the supported plants score
+high. A plant photo that scores low (a flower, a whole field, a plant the
+model doesn't know) is told which plants the app can check. Between that
+limit and a second, higher limit, the result is shown only as a guess,
+without treatment advice. Checking whether an input resembles the training
+data in this way is called OUT-OF-DISTRIBUTION DETECTION.
+
+Both limits were set automatically from the validation photos when the
+model was trained, and are stored with the model.
+
+THE CONFIDENCE CHECK. If the model's highest probability is below 50%, it
+has no clear answer, and the result is also shown only as a guess.
+
+FILE CHECKS. Before any of this, the uploaded file itself is checked: it
+must be a real, readable photo of a supported type, not empty, not damaged,
+not too small, not animated, not a flat single colour, and not extremely
+long and thin. Each failure produces its own plain explanation.
+
+INPUT CHECKS FOR CROPS. Each soil and climate value has hard limits that
+cannot be exceeded. Values inside those limits but outside the range of the
+training data are accepted with a warning, because a model is only
+reliable within the range of data it learned from.
+
+FAILURE HANDLING. If a language model cannot be reached, the advisor falls
+back to template advice. If the weather service can't be reached, the
+field planner says so; if only the soil map fails, the farmer can pick a
+soil type instead. Any other unexpected error shows a short message
+instead of stopping the app.
+
+
+16. LIMITS TO KEEP IN MIND
+--------------------------
+  - The soil-test crop model only knows 22 crops and the conditions in its
+    dataset.
+  - The disease model knows 38 leaf classes from 14 plants. It does not
+    know rice, wheat, cotton or sugarcane leaves, for example; the leaf
+    check tells the user so instead of guessing.
+  - Field photos are much harder than lab photos: about 55.1% of field
+    test photos get the right answer, against 96.2% of lab photos. Clear,
+    close-up photos of one leaf work best.
+  - The field planner's crop scores come from temperature, rain and soil
+    only. They know nothing of pests, markets, local varieties or local
+    crop calendars, so the "best month" can now and then suggest a crop
+    outside its usual season. Soil maps are estimates at 250 m and don't
+    include phosphorus or potassium.
+  - The field planner needs an internet connection.
+  - Advice from the language model or templates is general guidance. A
+    local agricultural expert should confirm decisions.
+
+
+17. THE FIELD PLANNER (NO SOIL TEST NEEDED)
+-------------------------------------------
+Most small farmers never have their soil tested, so they can't type in
+nitrogen or pH values. The field planner works from the field's location
+alone.
+
+FINDING THE FIELD. Phone cameras save the place where a photo was taken
+inside the photo file (the GPS part of its EXIF data). The app reads it.
+If the photo has no location, the user can press "Use my current
+location" (the browser asks the phone's GPS), search for a village or
+town by name, or type coordinates.
+
+LOOKING UP THE FIELD. With the location, the app asks free public
+services, all at the same time:
+
+  - OPEN-METEO for the weather now, the next 7 days (temperature, rain,
+    chance of rain, and how much water a field loses to the air each day,
+    called EVAPOTRANSPIRATION), and the daily weather of the past 6 years.
+  - ISRIC SOILGRIDS, a world map of soil built by machine learning from
+    about 240,000 soil samples, for the top 30 cm: pH, sand, silt and
+    clay, organic carbon and nitrogen. Towns aren't mapped, so if the spot
+    has no data the app tries points 2 km away.
+  - OPENSTREETMAP for the place name.
+
+If the soil map can't help, the farmer picks a soil type they know (black
+cotton soil, red soil, alluvial soil and so on) and typical values are
+used.
+
+WHICH CROPS SUIT IT. The app uses the FAO ECOCROP database, which lists
+for thousands of crops the temperatures, rainfall and soil pH they need,
+and how long they take to grow. 65 crops common in India are included,
+from rice, wheat, millets and pulses to vegetables, spices and fruit
+trees. For each crop, the app pretends it had been planted on today's
+date in each of the last 5 years and asks: would the temperature have
+suited it every day of its season? Would the rain (plus water already in
+the soil) have been enough, without being too much? Is the soil's pH and
+texture right? Frosty nights and very hot afternoons lower the score. The
+weakest factor sets the crop's score, as in nature (a crop with perfect
+temperature still fails without water). This is the published ECOCROP
+METHOD; averaging over 5 real years accounts for good and bad years.
+
+If the farmer can water the field, too little rain doesn't count against
+a crop; the app reports how much watering it would need instead. The app
+also looks at each coming month to find the best time to plant on rain
+alone.
+
+HOW MUCH TO WATER THIS WEEK. Each day, a crop uses about Kc x ET0
+millimetres of water, where ET0 is the forecast evapotranspiration and Kc
+is a CROP COEFFICIENT from the FAO's irrigation guide (FAO-56): small for
+seedlings, highest at flowering. Rain refills the soil. The app tracks
+how dry the soil is getting, day by day, starting from when the field was
+last soaked (the farmer can say, or the app finds the last good rain), and
+says "water today" when the
+soil has lost as much as it can spare (less for sandy soil, more for
+clay), unless good rain is expected in the next two days. Amounts are
+given in litres per acre: 1 mm of water is 1 litre per square metre,
+about 4,047 litres per acre.
+
+
+18. CHOOSING THE BEST MODEL
+---------------------------
+There is no single best kind of model; it depends on the data. So for
+each job, several were trained the same way on the same data and
+compared, and a fixed rule picked the winner.
+
+THE DISEASE MODEL. Five pretrained networks were compared: MobileNetV2
+(the first version's), MobileNetV3, EfficientNetB0, EfficientNetV2B0
+and ConvNeXt-Tiny. To compare them fairly and quickly, each turned every
+photo into its list of numbers once, and the same simple classifier was
+trained on each network's numbers (a LINEAR PROBE). Each was scored on
+lab and field validation photos, and timed on one photo. The rule:
+networks that take more than three times as long per photo as the
+fastest are left out, so the app stays quick on an ordinary computer and
+can be retrained on a laptop; the best of the rest wins, with near-ties
+going to the faster one. EfficientNetB0 won. ConvNeXt-Tiny scored about
+2 points higher, but is 6 times slower and 5 times larger; it can still
+be trained with one command if speed doesn't matter.
+
+THE SOIL-TEST CROP MODEL. Eight classifiers were compared with 5-fold
+cross-validation: random forest, extra trees, gradient boosting, naive
+Bayes, k-nearest neighbours, support vector machine, logistic regression
+and a single decision tree. Several scored above 99%. But accuracy isn't
+enough: the app shows a confidence and warns "no crop is a clear match".
+So each model was also shown 500 random readings that match no crop, and
+its average confidence was recorded. Naive Bayes, the most accurate, was
+98% sure of an answer even for these, so it could never warn the user. It
+was left out, and the random forest, the most accurate model that admits
+when it is unsure, was kept.
+
+WHEN THE MODEL IS WRONG. The reports in the models folder list each
+model's most common mix-ups (for example, two diseases that look alike on
+a tomato leaf), and the About the models tab shows them, so users know
+which answers to double-check.
