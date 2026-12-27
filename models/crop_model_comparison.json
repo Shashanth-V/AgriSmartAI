@@ -1,0 +1,147 @@
+{
+  "method": "5-fold stratified cross-validation on the training split, plus the held-out test split.",
+  "pick_rule": "Most accurate (CV) of the models whose average confidence on random readings is at most 80%; a model within 0.5% wins only if it is at least twice as fast.",
+  "results": [
+    {
+      "model": "Naive Bayes",
+      "cv_accuracy_mean": 0.9949,
+      "cv_accuracy_std": 0.0042,
+      "test_accuracy": 0.9955,
+      "test_errors": 2,
+      "test_log_loss": 0.0156,
+      "unusual_confidence": 0.983,
+      "confusions": {
+        "rice -> jute": 2
+      },
+      "fit_seconds": 0.0,
+      "predict_ms": 0.29,
+      "size_kb": 3.4
+    },
+    {
+      "model": "Random forest",
+      "cv_accuracy_mean": 0.9932,
+      "cv_accuracy_std": 0.0053,
+      "test_accuracy": 0.9955,
+      "test_errors": 2,
+      "test_log_loss": 0.0528,
+      "unusual_confidence": 0.348,
+      "confusions": {
+        "blackgram -> maize": 1,
+        "rice -> jute": 1
+      },
+      "fit_seconds": 0.31,
+      "predict_ms": 30.1,
+      "size_kb": 1473.1
+    },
+    {
+      "model": "Extra trees",
+      "cv_accuracy_mean": 0.992,
+      "cv_accuracy_std": 0.0049,
+      "test_accuracy": 0.9955,
+      "test_errors": 2,
+      "test_log_loss": 0.098,
+      "unusual_confidence": 0.309,
+      "confusions": {
+        "rice -> jute": 1,
+        "lentil -> mothbeans": 1
+      },
+      "fit_seconds": 0.2,
+      "predict_ms": 29.1,
+      "size_kb": 4733.6
+    },
+    {
+      "model": "Gradient boosting",
+      "cv_accuracy_mean": 0.992,
+      "cv_accuracy_std": 0.0042,
+      "test_accuracy": 0.9886,
+      "test_errors": 5,
+      "test_log_loss": 0.0415,
+      "unusual_confidence": 0.8,
+      "confusions": {
+        "lentil -> mothbeans": 2,
+        "rice -> jute": 2,
+        "pigeonpeas -> mothbeans": 1
+      },
+      "fit_seconds": 209.99,
+      "predict_ms": 108.15,
+      "size_kb": 1307.8
+    },
+    {
+      "model": "Decision tree",
+      "cv_accuracy_mean": 0.9852,
+      "cv_accuracy_std": 0.0068,
+      "test_accuracy": 0.9795,
+      "test_errors": 9,
+      "test_log_loss": 0.7373,
+      "unusual_confidence": 1.0,
+      "confusions": {
+        "blackgram -> lentil": 2,
+        "lentil -> mothbeans": 2,
+        "blackgram -> maize": 1,
+        "jute -> rice": 1,
+        "blackgram -> mothbeans": 1
+      },
+      "fit_seconds": 0.0,
+      "predict_ms": 0.21,
+      "size_kb": 3.3
+    },
+    {
+      "model": "Support vector machine",
+      "cv_accuracy_mean": 0.979,
+      "cv_accuracy_std": 0.0103,
+      "test_accuracy": 0.9841,
+      "test_errors": 7,
+      "test_log_loss": 0.1396,
+      "unusual_confidence": 0.256,
+      "confusions": {
+        "rice -> jute": 3,
+        "maize -> cotton": 2,
+        "mothbeans -> mango": 1,
+        "pigeonpeas -> kidneybeans": 1
+      },
+      "fit_seconds": 0.07,
+      "predict_ms": 0.24,
+      "size_kb": 101.5
+    },
+    {
+      "model": "Logistic regression",
+      "cv_accuracy_mean": 0.9682,
+      "cv_accuracy_std": 0.0066,
+      "test_accuracy": 0.9727,
+      "test_errors": 12,
+      "test_log_loss": 0.1998,
+      "unusual_confidence": 0.779,
+      "confusions": {
+        "rice -> jute": 4,
+        "lentil -> mothbeans": 2,
+        "mothbeans -> mango": 1,
+        "lentil -> blackgram": 1,
+        "orange -> coconut": 1
+      },
+      "fit_seconds": 0.01,
+      "predict_ms": 0.26,
+      "size_kb": 2.5
+    },
+    {
+      "model": "k-nearest neighbours",
+      "cv_accuracy_mean": 0.9653,
+      "cv_accuracy_std": 0.0121,
+      "test_accuracy": 0.9795,
+      "test_errors": 9,
+      "test_log_loss": 0.1363,
+      "unusual_confidence": 0.856,
+      "confusions": {
+        "mothbeans -> lentil": 2,
+        "orange -> pomegranate": 1,
+        "mothbeans -> mango": 1,
+        "orange -> coconut": 1,
+        "pigeonpeas -> mothbeans": 1
+      },
+      "fit_seconds": 0.0,
+      "predict_ms": 0.29,
+      "size_kb": 146.1
+    }
+  ],
+  "chosen": "Random forest",
+  "reason": "Random forest is the most accurate model (99.32% cross-validation) that still says when it is unsure. Left out because they are over 80% sure even about readings that match no crop: Naive Bayes, k-nearest neighbours, Decision tree"
+}

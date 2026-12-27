@@ -1,0 +1,451 @@
+{
+  "method": "Frozen ImageNet features + logistic regression (linear probe), same split for every network.",
+  "pick_rule": "Only networks within 3x the fastest per photo; of those, best mean of lab and field validation accuracy, with ties (within 1%) going to the faster one.",
+  "n_classes": 38,
+  "n_train": 12296,
+  "results": [
+    {
+      "backbone": "MobileNetV2",
+      "description": "the original model's network: small and fast (2018)",
+      "params_millions": 2.26,
+      "size_mb": 9.0,
+      "latency_ms": 30.1,
+      "throughput_images_per_s": 352.1,
+      "feature_size": 1280,
+      "val_lab": {
+        "accuracy": 0.9271,
+        "top3_accuracy": 0.991,
+        "macro_f1": 0.927,
+        "n": 2210
+      },
+      "val_field": {
+        "accuracy": 0.4957,
+        "top3_accuracy": 0.7436,
+        "macro_f1": 0.4646,
+        "n": 351
+      },
+      "test_lab": {
+        "accuracy": 0.9276,
+        "top3_accuracy": 0.9878,
+        "macro_f1": 0.9284,
+        "n": 2210,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 13
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Early_blight",
+            "count": 9
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 7
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Leaf_Mold",
+            "count": 5
+          },
+          {
+            "true": "Tomato___Septoria_leaf_spot",
+            "predicted": "Tomato___Bacterial_spot",
+            "count": 5
+          }
+        ]
+      },
+      "test_field": {
+        "accuracy": 0.4873,
+        "top3_accuracy": 0.7712,
+        "macro_f1": 0.452,
+        "n": 236,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 7
+          },
+          {
+            "true": "Apple___Apple_scab",
+            "predicted": "Apple___Cedar_apple_rust",
+            "count": 3
+          },
+          {
+            "true": "Cherry_(including_sour)___healthy",
+            "predicted": "Apple___healthy",
+            "count": 3
+          },
+          {
+            "true": "Pepper,_bell___healthy",
+            "predicted": "Pepper,_bell___Bacterial_spot",
+            "count": 3
+          },
+          {
+            "true": "Potato___Late_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 3
+          }
+        ]
+      },
+      "val_score": 0.7114
+    },
+    {
+      "backbone": "MobileNetV3Large",
+      "description": "newer phone-sized network (2019)",
+      "params_millions": 3.0,
+      "size_mb": 12.0,
+      "latency_ms": 37.1,
+      "throughput_images_per_s": 436.0,
+      "feature_size": 960,
+      "val_lab": {
+        "accuracy": 0.9643,
+        "top3_accuracy": 0.9959,
+        "macro_f1": 0.9641,
+        "n": 2210
+      },
+      "val_field": {
+        "accuracy": 0.5271,
+        "top3_accuracy": 0.7692,
+        "macro_f1": 0.4996,
+        "n": 351
+      },
+      "test_lab": {
+        "accuracy": 0.9602,
+        "top3_accuracy": 0.9937,
+        "macro_f1": 0.9603,
+        "n": 2210,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 8
+          },
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 8
+          },
+          {
+            "true": "Tomato___Spider_mites Two-spotted_spider_mite",
+            "predicted": "Tomato___Target_Spot",
+            "count": 5
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Early_blight",
+            "count": 4
+          },
+          {
+            "true": "Tomato___Early_blight",
+            "predicted": "Tomato___Target_Spot",
+            "count": 3
+          }
+        ]
+      },
+      "test_field": {
+        "accuracy": 0.4915,
+        "top3_accuracy": 0.8051,
+        "macro_f1": 0.4402,
+        "n": 236,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 7
+          },
+          {
+            "true": "Potato___Early_blight",
+            "predicted": "Potato___Late_blight",
+            "count": 4
+          },
+          {
+            "true": "Potato___Late_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 4
+          },
+          {
+            "true": "Blueberry___healthy",
+            "predicted": "Apple___healthy",
+            "count": 3
+          },
+          {
+            "true": "Apple___Cedar_apple_rust",
+            "predicted": "Apple___Apple_scab",
+            "count": 2
+          }
+        ]
+      },
+      "val_score": 0.7457
+    },
+    {
+      "backbone": "EfficientNetB0",
+      "description": "accurate for its size (2019)",
+      "params_millions": 4.05,
+      "size_mb": 16.2,
+      "latency_ms": 75.2,
+      "throughput_images_per_s": 225.8,
+      "feature_size": 1280,
+      "val_lab": {
+        "accuracy": 0.9593,
+        "top3_accuracy": 0.9928,
+        "macro_f1": 0.9589,
+        "n": 2210
+      },
+      "val_field": {
+        "accuracy": 0.5641,
+        "top3_accuracy": 0.8091,
+        "macro_f1": 0.5446,
+        "n": 351
+      },
+      "test_lab": {
+        "accuracy": 0.9638,
+        "top3_accuracy": 0.9941,
+        "macro_f1": 0.9632,
+        "n": 2210,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 10
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Early_blight",
+            "count": 6
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 5
+          },
+          {
+            "true": "Tomato___Early_blight",
+            "predicted": "Tomato___Spider_mites Two-spotted_spider_mite",
+            "count": 3
+          },
+          {
+            "true": "Tomato___Early_blight",
+            "predicted": "Tomato___Late_blight",
+            "count": 3
+          }
+        ]
+      },
+      "test_field": {
+        "accuracy": 0.4873,
+        "top3_accuracy": 0.7542,
+        "macro_f1": 0.4549,
+        "n": 236,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 7
+          },
+          {
+            "true": "Cherry_(including_sour)___healthy",
+            "predicted": "Apple___healthy",
+            "count": 5
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 3
+          },
+          {
+            "true": "Potato___Late_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 3
+          },
+          {
+            "true": "Tomato___Bacterial_spot",
+            "predicted": "Tomato___Septoria_leaf_spot",
+            "count": 3
+          }
+        ]
+      },
+      "val_score": 0.7617
+    },
+    {
+      "backbone": "EfficientNetV2B0",
+      "description": "faster-training EfficientNet (2021)",
+      "params_millions": 5.92,
+      "size_mb": 23.7,
+      "latency_ms": 79.5,
+      "throughput_images_per_s": 291.7,
+      "feature_size": 1280,
+      "val_lab": {
+        "accuracy": 0.9606,
+        "top3_accuracy": 0.9959,
+        "macro_f1": 0.9612,
+        "n": 2210
+      },
+      "val_field": {
+        "accuracy": 0.5613,
+        "top3_accuracy": 0.8091,
+        "macro_f1": 0.5517,
+        "n": 351
+      },
+      "test_lab": {
+        "accuracy": 0.9615,
+        "top3_accuracy": 0.995,
+        "macro_f1": 0.9615,
+        "n": 2210,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 13
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 4
+          },
+          {
+            "true": "Tomato___Early_blight",
+            "predicted": "Tomato___Septoria_leaf_spot",
+            "count": 4
+          },
+          {
+            "true": "Tomato___Early_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 3
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Early_blight",
+            "count": 3
+          }
+        ]
+      },
+      "test_field": {
+        "accuracy": 0.5,
+        "top3_accuracy": 0.7797,
+        "macro_f1": 0.4647,
+        "n": 236,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 5
+          },
+          {
+            "true": "Pepper,_bell___Bacterial_spot",
+            "predicted": "Tomato___Bacterial_spot",
+            "count": 4
+          },
+          {
+            "true": "Potato___Early_blight",
+            "predicted": "Potato___Late_blight",
+            "count": 4
+          },
+          {
+            "true": "Potato___Late_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 4
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 3
+          }
+        ]
+      },
+      "val_score": 0.761
+    },
+    {
+      "backbone": "ConvNeXtTiny",
+      "description": "large modern network, about 10x the computation (2022)",
+      "params_millions": 27.82,
+      "size_mb": 111.3,
+      "latency_ms": 181.6,
+      "throughput_images_per_s": 17.2,
+      "feature_size": 768,
+      "val_lab": {
+        "accuracy": 0.9665,
+        "top3_accuracy": 0.9977,
+        "macro_f1": 0.9658,
+        "n": 2210
+      },
+      "val_field": {
+        "accuracy": 0.5926,
+        "top3_accuracy": 0.8689,
+        "macro_f1": 0.5589,
+        "n": 351
+      },
+      "test_lab": {
+        "accuracy": 0.9615,
+        "top3_accuracy": 0.9955,
+        "macro_f1": 0.9616,
+        "n": 2210,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 11
+          },
+          {
+            "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+            "count": 5
+          },
+          {
+            "true": "Tomato___Late_blight",
+            "predicted": "Tomato___Early_blight",
+            "count": 3
+          },
+          {
+            "true": "Tomato___Leaf_Mold",
+            "predicted": "Tomato___Early_blight",
+            "count": 3
+          },
+          {
+            "true": "Tomato___Septoria_leaf_spot",
+            "predicted": "Tomato___Target_Spot",
+            "count": 3
+          }
+        ]
+      },
+      "test_field": {
+        "accuracy": 0.572,
+        "top3_accuracy": 0.8093,
+        "macro_f1": 0.5515,
+        "n": 236,
+        "top_confusions": [
+          {
+            "true": "Corn_(maize)___Northern_Leaf_Blight",
+            "predicted": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+            "count": 6
+          },
+          {
+            "true": "Potato___Late_blight",
+            "predicted": "Potato___Early_blight",
+            "count": 5
+          },
+          {
+            "true": "Tomato___Tomato_mosaic_virus",
+            "predicted": "Tomato___Leaf_Mold",
+            "count": 4
+          },
+          {
+            "true": "Apple___Apple_scab",
+            "predicted": "Apple___Cedar_apple_rust",
+            "count": 3
+          },
+          {
+            "true": "Cherry_(including_sour)___healthy",
+            "predicted": "Apple___healthy",
+            "count": 3
+          }
+        ]
+      },
+      "val_score": 0.7795
+    }
+  ],
+  "complete": true,
+  "chosen": "EfficientNetB0",
+  "reason": "EfficientNetB0 has the best average validation accuracy (76.2%) of the networks that check a photo within 3x the time of the fastest; EfficientNetV2B0 came within 1% but EfficientNetB0 is faster. ConvNeXtTiny scored higher (78.0%) but takes 182 ms per photo (6x the fastest); train it with --backbone ConvNeXtTiny if speed and size don't matter"
+}

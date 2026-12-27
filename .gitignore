@@ -1,0 +1,22 @@
+# Environments and secrets
+.venv/
+.env
+.env.txt
+env.txt
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Runtime output
+logs/
+
+# OS junk
+.DS_Store
+._*
+Thumbs.db
+
+# Half-finished training output (moved into models/ only on success)
+models/_new/
