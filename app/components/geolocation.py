@@ -12,9 +12,11 @@ HTML = """<div class="geo"><button type="button"></button><span class="status"><
 CSS = """
 .geo { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-family: inherit; }
 .geo button {
-  font: inherit; padding: 0.45rem 0.9rem; border-radius: 0.5rem; cursor: pointer;
+  font: inherit; padding: 0.6rem 1.1rem; min-height: 2.75rem; border-radius: 0.75rem; font-weight: 600; cursor: pointer;
   border: 1px solid var(--st-primary-color); background: var(--st-primary-color); color: white;
 }
+.geo button:hover { filter: brightness(1.08); }
+.geo button:focus-visible { outline: 3px solid var(--st-text-color); outline-offset: 2px; }
 .geo button:disabled { opacity: 0.6; cursor: wait; }
 .geo .status { color: var(--st-text-color); opacity: 0.8; font-size: 0.9rem; }
 """

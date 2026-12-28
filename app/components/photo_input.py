@@ -10,9 +10,9 @@ UPLOAD, CAMERA = "📁 Upload a photo", "📷 Take a photo now"
 
 def photo_input(key: str, upload_label: str, camera_label: str, help_text: str = "") -> tuple[str, bytes] | None:
     """(file name, bytes) of the chosen photo, or None."""
-    mode = st.radio("How do you want to add the photo?", [UPLOAD, CAMERA], horizontal=True, key=f"{key}_mode",
-                    label_visibility="collapsed")
-    if mode == UPLOAD:
+    mode = st.segmented_control("How do you want to add the photo?", [UPLOAD, CAMERA], default=UPLOAD, required=True,
+                                key=f"{key}_mode", label_visibility="collapsed")
+    if mode != CAMERA:
         upload = st.file_uploader(upload_label, type=UPLOAD_EXTENSIONS, accept_multiple_files=False,
                                   key=f"{key}_upload", help=help_text or None)
     else:

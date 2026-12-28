@@ -13,10 +13,12 @@ for path in (ROOT / "src", ROOT / "app"):
 
 import streamlit as st  # noqa: E402
 
-from components import crop_page, disease_page, field_page, models_page, sidebar  # noqa: E402
+from components import crop_page, disease_page, field_page, models_page, sidebar, ui  # noqa: E402
 from components.errors import safe_section  # noqa: E402
 
-st.set_page_config(page_title="AgriSmart AI", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="AgriSmart AI", page_icon="🌱", layout="wide",
+                   initial_sidebar_state="collapsed")
+ui.page_styles()
 
 safe_section("sidebar", sidebar.render)
 st.title("🌱 AgriSmart AI")
@@ -32,3 +34,5 @@ with crop_tab:
     safe_section("crop tab", crop_page.render)
 with models_tab:
     safe_section("models tab", models_page.render)
+st.divider()
+st.caption("AgriSmart AI gives general guidance only. Check important decisions with a local agricultural expert.")

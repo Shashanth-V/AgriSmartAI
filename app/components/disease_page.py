@@ -7,15 +7,16 @@ from agrismart.disease import ImageRejected, load_upload
 from agrismart.disease.knowledge import info as disease_info
 from agrismart.disease.leaf_check import Verdict
 from agrismart.utils.text import pretty_label
+from components import ui
 from components.photo_input import photo_input
 from components.resources import disease_advice, disease_detector
 
 
 def _supported(detector) -> None:
+    st.subheader("Check a leaf for disease")
     by_plant = detector.diseases_by_plant()
     n_diseases = sum(1 for c in detector.classes if not c.lower().endswith("healthy"))
-    st.caption(f"Checks leaves of {len(by_plant)} plants for {n_diseases} diseases. Photograph one leaf, close up, "
-               "in good light, filling most of the picture.")
+    st.caption(f"Checks leaves of {len(by_plant)} plants for {n_diseases} diseases, then tells you what to do.")
     with st.expander("Which plants and diseases can it check?"):
         for plant, conditions in sorted(by_plant.items()):
             st.markdown(f"- **{plant}**: {', '.join(sorted(conditions))}")
@@ -67,7 +68,12 @@ def render() -> None:
         st.warning("The leaf check file (models/leaf_reference.npy) is missing or doesn't match the model, so photos "
                    "that aren't leaves can't be filtered out. Run `python scripts/build_leaf_reference.py`.")
 
-    photo = photo_input("leaf_photo", "Upload a leaf photo", "Take a photo of the leaf")
+    input_col, tips_col = st.columns([3, 2])
+    with input_col.container(border=True):
+        photo = photo_input("leaf_photo", "Upload a leaf photo", "Take a photo of the leaf")
+    with tips_col.container(border=True):
+        st.markdown("**For the best result**\n- Photograph one leaf, close up\n- Use good daylight, without blur\n"
+                    "- Let the leaf fill most of the picture")
     if not photo:
         return
     try:
@@ -81,12 +87,11 @@ def render() -> None:
     left, right = st.columns(2)
     with left:
         st.image(img, width="stretch")
-    with right:
+    with right.container(border=True):
         if not _steps(result, detector.has_plant_check):
             return
         _about(result)
     st.subheader("AI advisor")
     with st.spinner("Getting advice..."):
         advice = disease_advice(result.label, round(result.confidence, 2))
-    st.markdown(advice.text)
-    st.caption(f"Source: {advice.source}")
+    ui.advice_card(advice)

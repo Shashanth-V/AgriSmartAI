@@ -35,7 +35,7 @@ Results are cached (forecast 30 min, history 1 day, soil 1 week), so changing a 
 
 ## Connecting an AI model to the advisor
 
-The advisor works without any setup, using built-in template advice. To get AI-written advice, open the `.env` file in the project folder (the start script creates it from `.env.example`), fill in one option, and restart the app. The sidebar in the app shows which one is active.
+The advisor works without any setup, using built-in template advice. To get AI-written advice, open the `.env` file in the project folder (the start script creates it from `.env.example`), fill in one option, and restart the app. The sidebar in the app (open it with the arrows at the top left) shows which one is active.
 
 - **Claude API:** paste your key after `ANTHROPIC_API_KEY=` (get one at https://console.anthropic.com).
 - **Gemini API:** paste your key after `GEMINI_API_KEY=` (get one at https://aistudio.google.com/apikey).
@@ -117,7 +117,7 @@ AgriSmart_AI/
 ├── requirements.txt                Pinned runtime packages
 ├── requirements-dev.txt            Test and lint tools
 ├── pyproject.toml                  Project metadata, pytest and ruff settings
-├── .streamlit/config.toml          Upload size limit, hides error details
+├── .streamlit/config.toml          Upload size limit, colours and theme, hides error details
 │
 ├── src/agrismart/                  The core package: all ML and business logic, no UI
 │   ├── config.py                   Paths, thresholds, model settings, .env loading
@@ -156,7 +156,7 @@ AgriSmart_AI/
 │
 ├── app/                            Streamlit web app (UI only)
 │   ├── streamlit_app.py            Entry point: wires the tabs together
-│   └── components/                 One file per tab, photo input, location button, sidebar, resources
+│   └── components/                 One file per tab, shared styles (ui.py), photo input, location button, sidebar, resources
 │
 ├── scripts/                        Command-line entry points
 │   ├── train_crop.py, train_disease.py, download_data.py

@@ -17,6 +17,4 @@ def render() -> None:
         st.divider()
         st.caption("Weather: Open-Meteo. Soil: ISRIC SoilGrids. Crop needs: FAO EcoCrop. Place names: "
                    "OpenStreetMap. The 'What to grow' tab needs an internet connection.")
-        st.caption("AgriSmart AI gives general guidance only. "
-                   "Check important decisions with a local agricultural expert.")
         st.caption(f"Version {__version__}")

@@ -7,3 +7,26 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+# Look of the app. Light or dark follows the device's own setting.
+[theme]
+baseRadius = "0.75rem"
+headingFontWeights = [700, 700, 650]
+headingFontSizes = ["2.1rem", "1.5rem", "1.2rem"]
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#2F7D3B"
+backgroundColor = "#FAFBF7"
+secondaryBackgroundColor = "#EEF3E8"
+textColor = "#1C2A1E"
+borderColor = "#D5DECE"
+chartCategoricalColors = ["#2F7D3B", "#C98A1B", "#3B7EA1", "#A4553A"]
+
+[theme.dark]
+primaryColor = "#3A9150"
+backgroundColor = "#111813"
+secondaryBackgroundColor = "#1B251D"
+textColor = "#EAF1E8"
+borderColor = "#34433A"
+chartCategoricalColors = ["#4CA863", "#D9A13B", "#5B9FC4", "#C97558"]

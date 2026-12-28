@@ -15,6 +15,7 @@ from agrismart.field.soil import SOIL_TYPES, TEXTURE_WORDS, soil_from_type
 from agrismart.field.suitability import CropScore, describe_score, months_label
 from agrismart.field.water import ACRE_M2, LAST_SOAKED, STAGES, weekly_plan
 from agrismart.field.weather import describe
+from components import ui
 from components.geolocation import location_button
 from components.photo_input import photo_input
 from components.resources import field_advice
@@ -27,7 +28,10 @@ SOIL_MAP, SOIL_UNKNOWN = "Use the soil map (recommended)", "I don't know"
 
 
 def _set_location(location: Location) -> None:
-    st.session_state[LOCATION_KEY] = location
+    """Remember the place, and redraw so the location inputs fold away."""
+    if st.session_state.get(LOCATION_KEY) != location:
+        st.session_state[LOCATION_KEY] = location
+        st.rerun()
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -36,9 +40,6 @@ def _search(query: str):
 
 
 def _location_inputs() -> None:
-    st.subheader("📍 Step 1: Where is your field?")
-    st.caption("No soil test needed. The app looks up your field's weather and soil from its location, "
-               "then suggests what to grow and how much to water.")
     left, right = st.columns(2, gap="large")
     with left:
         st.markdown("**Photo of your field**")
@@ -88,21 +89,29 @@ def _location_inputs() -> None:
                     st.warning("Those don't look like coordinates. Type them like 12.52, 76.90")
 
 
+def _step_one() -> None:
+    st.subheader("Step 1: Where is your field?")
+    if st.session_state.get(LOCATION_KEY) is None:
+        st.caption("No soil test needed. The app looks up your field's weather and soil from its location, "
+                   "then suggests what to grow and how much to water.")
+        box = st.container(border=True)
+    else:
+        box = st.expander("Change the location")
+    with box:
+        _location_inputs()
+
+
 def _weather_and_soil(data: planner.FieldData):
-    st.subheader("🌦️ Step 2: Weather and soil")
+    st.subheader("Step 2: Weather and soil")
     now = data.forecast.current
     text, icon = describe(now.weather_code)
     cols = st.columns(4)
-    cols[0].metric("Now", f"{icon} {now.temperature:.0f}°C", text, delta_color="off", delta_arrow="off")
-    cols[1].metric("Humidity", f"{now.humidity:.0f}%")
+    cols[0].metric("Now", f"{icon} {now.temperature:.0f}°C", text, delta_color="off", delta_arrow="off", border=True)
+    cols[1].metric("Humidity", f"{now.humidity:.0f}%", border=True, height="stretch")
     week_rain = sum(d.rain for d in data.forecast.days)
-    cols[2].metric("Rain in next 7 days", f"{week_rain:.0f} mm")
-    cols[3].metric("Wind", f"{now.wind_speed:.0f} km/h")
-    forecast = pd.DataFrame([{
-        "Day": f"{d.date:%a %d %b}", "Weather": " ".join(reversed(describe(d.weather_code))),
-        "Max / min": f"{d.t_max:.0f}° / {d.t_min:.0f}°C", "Rain": f"{d.rain:.1f} mm ({d.rain_chance:.0f}%)",
-    } for d in data.forecast.days])
-    st.dataframe(forecast, hide_index=True, width="stretch")
+    cols[2].metric("Rain in next 7 days", f"{week_rain:.0f} mm", border=True, height="stretch")
+    cols[3].metric("Wind", f"{now.wind_speed:.0f} km/h", border=True, height="stretch")
+    ui.forecast_strip(data.forecast.days)
 
     st.markdown("**Soil**")
     options = ([SOIL_MAP] if data.soil else [SOIL_UNKNOWN]) + [t.name for t in SOIL_TYPES]
@@ -122,13 +131,13 @@ def _weather_and_soil(data: planner.FieldData):
     if soil:
         cols = st.columns(3)
         cols[0].metric("pH", f"{soil.ph:.1f}" if soil.ph is not None else "?", soil.ph_label, delta_color="off",
-                       delta_arrow="off")
+                       delta_arrow="off", border=True)
         texture = soil.texture or soil.texture_group or "?"
         cols[1].metric("Texture", texture.capitalize(), TEXTURE_WORDS.get(soil.texture_group, ""), delta_color="off",
-                       delta_arrow="off")
+                       delta_arrow="off", border=True)
         if soil.organic_carbon is not None:
             cols[2].metric("Organic carbon", f"{soil.organic_carbon:.2f}%", f"{soil.fertility_label} fertility",
-                           delta_color="off", delta_arrow="off")
+                           delta_color="off", delta_arrow="off", border=True)
         where = f", from a point {soil.distance_km:g} km away (the exact spot isn't mapped)" if soil.distance_km else ""
         st.caption(f"Source: {soil.source}{where}. Nitrogen, phosphorus and potassium need a soil test "
                    "(free with India's Soil Health Card); if you have one, use the 'I have a soil test' tab too.")
@@ -138,9 +147,9 @@ def _weather_and_soil(data: planner.FieldData):
 
 
 def _crop_card(col, r: CropScore, irrigated: bool, today: date) -> None:
-    with col.container(border=True):
-        st.markdown(f"**{r.label}**")
-        st.progress(min(max(r.score, 0.0), 1.0), text=f"{describe_score(r.score)} ({r.score:.0%})")
+    with col.container(border=True, height="stretch"):
+        st.markdown(f"#### {r.label}")
+        st.progress(min(max(r.score, 0.0), 1.0), text=f"**{describe_score(r.score)}** match ({r.score:.0%})")
         st.caption(f"{r.crop.group} · plant now, harvest season {months_label(today, r.season_days)} "
                    f"(~{r.season_days} days)" if not r.crop.perennial else r.crop.group)
         for line in r.good:
@@ -157,7 +166,7 @@ def _crop_card(col, r: CropScore, irrigated: bool, today: date) -> None:
 
 def _recommendations(data: planner.FieldData, soil,
                      today: date) -> tuple[list[CropScore], bool, planner.Recommendations]:
-    st.subheader("🌱 Step 3: What to grow")
+    st.subheader("Step 3: What to grow")
     irrigated = st.toggle("I can water my field (well, borewell, canal or tank)", key="field_irrigated")
     with st.spinner("Checking 65 crops against the last 5 years of weather here..."):
         recs = planner.recommend(data, soil, today)
@@ -207,7 +216,7 @@ def _recommendations(data: planner.FieldData, soil,
 
 
 def _watering(data: planner.FieldData, soil, suggested, all_crops) -> None:
-    st.subheader("💧 Step 4: Watering this week")
+    st.subheader("Step 4: Watering this week")
     labels = [c.label for c in all_crops]
     default = labels.index(suggested.label) if suggested else 0
     left, right = st.columns(2)
@@ -238,7 +247,7 @@ def _watering(data: planner.FieldData, soil, suggested, all_crops) -> None:
 
 
 def render() -> None:
-    _location_inputs()
+    _step_one()
     location: Location | None = st.session_state.get(LOCATION_KEY)
     if location is None:
         st.info("Add a photo of your field, use your current location, or search for your village to start.")
@@ -252,8 +261,8 @@ def render() -> None:
             st.error(f"{e} The crop suggestions need the weather data, so they can't be shown right now.")
             return
     place = data.place or "Your field"
-    st.success(f"📍 **{place}** · {location.coords} · {SOURCE_WORDS.get(location.source, '')}")
-    st.map(pd.DataFrame({"lat": [location.lat], "lon": [location.lon]}), zoom=10, height=220)
+    st.markdown(f"📍 **{place}** · {location.coords} · {SOURCE_WORDS.get(location.source, '')}")
+    st.map(pd.DataFrame({"lat": [location.lat], "lon": [location.lon]}), zoom=10, height=200, color="#2F7D3B", size=350)
 
     soil = _weather_and_soil(data)
     picks, irrigated, recs = _recommendations(data, soil, today)
@@ -261,9 +270,8 @@ def render() -> None:
     suggested = (picks or with_water or [None])[0]
     _watering(data, soil, suggested.crop if suggested else None, planner.crops())
 
-    st.subheader("🤖 AI advisor")
+    st.subheader("AI advisor")
     with st.spinner("Getting advice..."):
         advice = field_advice(planner.summary_for_advisor(data, soil, picks[:4], irrigated, today,
                                                           with_water, recs.rain_season))
-    st.markdown(advice.text)
-    st.caption(f"Source: {advice.source}")
+    ui.advice_card(advice)

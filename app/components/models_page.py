@@ -28,9 +28,9 @@ def _disease() -> None:
         st.markdown(f"In use: **{meta.get('backbone', 'MobileNetV2')}**, {len(meta['classes'])} classes, "
                     f"trained {meta.get('trained_on', '')}.")
         cols = st.columns(3)
-        cols[0].metric("Lab photos (test)", _pct(meta["test"]["lab"]["accuracy"]))
-        cols[1].metric("Field photos (test)", _pct(meta["test"]["field"]["accuracy"]))
-        cols[2].metric("Right answer in top 3 (field)", _pct(meta["test"]["field"]["top3_accuracy"]))
+        cols[0].metric("Lab photos (test)", _pct(meta["test"]["lab"]["accuracy"]), border=True)
+        cols[1].metric("Field photos (test)", _pct(meta["test"]["field"]["accuracy"]), border=True)
+        cols[2].metric("Right answer in top 3 (field)", _pct(meta["test"]["field"]["top3_accuracy"]), border=True)
         prev = meta.get("previous_model")
         if prev:
             st.markdown(f"**Against the previous model**, on test photos of the {prev['classes']} classes it knew:")
